@@ -1,0 +1,23 @@
+/* The desktop's gate page on a phone. A small phone's screen can be about 240 dp wide,
+   narrower than the desktop's ring plus its margins. Only sizes change here. */
+#instruction {
+  text-align: center;
+  padding: 0 20px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+}
+#notnow, #lights {
+  padding: 14px;
+  bottom: 10px;
+}
+#notnow { right: 10px; }
+#lights { left: 10px; }
+
+@media (max-width: 360px), (max-height: 620px) {
+  #stage { gap: 14px; }
+  #heading { font-size: 20px; letter-spacing: 0.35em; }
+  #instruction { font-size: 12px; }
+  #ring-wrap, #ring { width: 170px; height: 170px; }
+  #status { font-size: 11px; }
+  #notnow, #lights { font-size: 11px; letter-spacing: 0.05em; }
+}

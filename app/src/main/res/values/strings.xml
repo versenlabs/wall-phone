@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">The Wall</string>
+    <string name="service_description">Holds the apps you chose. It sees which app is open and reads the address bar of a browser, so a held app or a walled site asks for a stare first. Nothing leaves the phone: the app has no internet permission.</string>
+</resources>

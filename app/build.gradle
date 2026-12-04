@@ -1,0 +1,93 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Zero runtime dependencies by design: framework classes and org.json. The app
+// asks for no network permission at all; its only link to the PC is adb.
+//
+// The stare is the desktop's own: gate.html, gate.js, engine.js, lumen.js and the
+// MediaPipe bundle are copied from the sibling wall-desktop at build time, so this
+// app never becomes another copy of the engine to keep in sync.
+// Override with -PwallDesktop=<path> (or wallDesktop=... in gradle.properties) when
+// the desktop checkout lives elsewhere, as it does in an F-Droid build (srclib).
+def desktop = file(project.findProperty('wallDesktop') ?: "$rootDir/../wall-desktop")
+def wallAssets = layout.buildDirectory.dir('generated/wallAssets')
+
+tasks.register('copyWallAssets', Sync) {
+    into wallAssets
+    from("$desktop/ui") {
+        include 'gate.html', 'gate.js', 'engine.js', 'lumen.js'
+        into 'ui'
+    }
+    from("$desktop/lib") {
+        into 'lib'
+    }
+    doFirst {
+        if (!file("$desktop/ui/gate.js").exists()) {
+            throw new GradleException("wall-desktop must sit next to wall-phone: $desktop")
+        }
+    }
+}
+
+// The release key decides whether an update installs over the old app. A changed
+// key means uninstalling first, which loses every adb grant, so it lives outside
+// the repo and is named by keystore.properties (gitignored).
+def keyProps = new Properties()
+def keyFile = file("$rootDir/keystore.properties")
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
+
+android {
+    namespace 'app.versenlab.thewall.phone'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "app.versenlab.thewall.phone"
+        minSdk 26
+        targetSdk 35
+        versionCode 4
+        versionName "0.4"
+    }
+
+    signingConfigs {
+        release {
+            if (keyProps['storeFile']) {
+                storeFile file(keyProps['storeFile'])
+                storePassword keyProps['storePassword']
+                keyAlias keyProps['keyAlias']
+                keyPassword keyProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keyProps['storeFile']) signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    sourceSets {
+        main.assets.srcDirs += wallAssets
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        // WRITE_SECURE_SETTINGS and friends are granted over adb, on purpose
+        disable 'ProtectedPermissions', 'QueryAllPackagesPermission', 'AccessibilityPolicy', 'ExportedContentProvider'
+    }
+}
+
+tasks.named('preBuild') { dependsOn 'copyWallAssets' }
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303' // android.jar's org.json is a stub in plain JVM tests
+}

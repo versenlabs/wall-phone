@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE WALL</title>
+<style>
+  /* The desktop panel's language on a 3-inch screen: one column of calm cards. */
+  :root {
+    --bg: #0a0a0c;
+    --card: #0e0e11;
+    --ink: #e8e6e0;
+    --line: rgba(232,230,224,0.15);
+    --line-hi: rgba(232,230,224,0.25);
+    --red: rgba(255,110,110,0.9);
+    --red-line: rgba(255,80,80,0.45);
+    --green: rgba(140,220,160,0.9);
+    --green-line: rgba(120,220,150,0.25);
+  }
+  * { box-sizing: border-box; border-radius: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  body { padding: 18px 10px 40px; }
+  header { text-align: center; margin-bottom: 18px; }
+  #dot {
+    width: 8px; height: 8px; margin: 0 auto 10px; border-radius: 50%;
+    background: var(--ink); box-shadow: 0 0 12px rgba(232,230,224,0.6);
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%, 100% { transform: scale(0.7); opacity: 0.5; } 50% { transform: scale(1.2); opacity: 1; } }
+  h1 { font-size: 20px; font-weight: normal; letter-spacing: 0.35em; margin: 0 0 8px; }
+  #strip { font-size: 11px; letter-spacing: 0.08em; opacity: 0.7; }
+  #strip.locked { color: var(--red); opacity: 1; }
+  .card { border: 1px solid var(--line); background: var(--card); padding: 10px; margin-bottom: 10px; }
+  .card.red { border-color: var(--red-line); }
+  h2 { font-size: 11px; font-weight: normal; letter-spacing: 0.25em; margin: 0 0 8px; opacity: 0.8; }
+  .row { display: flex; align-items: center; gap: 6px; padding: 7px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .row:first-of-type { border-top: 0; }
+  .grow { flex: 1 1 100px; min-width: 0; overflow-wrap: anywhere; }
+  .sub { display: block; font-size: 10px; letter-spacing: 0.05em; opacity: 0.55; }
+  .badge { font-size: 10px; letter-spacing: 0.1em; padding: 1px 4px; border: 1px solid var(--line); }
+  .badge.open { color: var(--green); border-color: var(--green-line); }
+  .badge.held { color: var(--red); border-color: var(--red-line); }
+  button, select, input, textarea {
+    font: inherit; font-size: 11px; color: var(--ink); background: transparent;
+    border: 1px solid var(--line-hi); padding: 7px 8px; letter-spacing: 0.08em;
+  }
+  button { cursor: pointer; }
+  button.danger { color: var(--red); border-color: var(--red-line); }
+  button:disabled, select:disabled, input:disabled { opacity: 0.3; }
+  select option { background: var(--bg); }
+  input[type=number] { width: 66px; }
+  textarea { width: 100%; min-height: 66px; resize: vertical; letter-spacing: 0; }
+  .add { display: flex; gap: 6px; margin-bottom: 4px; }
+  .add input, .add select { flex: 1 1 auto; min-width: 0; }
+  .field { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; gap: 8px; }
+  .note { font-size: 10px; letter-spacing: 0.05em; opacity: 0.6; margin: 6px 0 0; }
+  .empty { font-size: 11px; opacity: 0.45; text-align: center; padding: 10px 0; }
+  .msg { font-size: 11px; min-height: 16px; margin-top: 6px; color: var(--red); }
+  .msg.good { color: var(--green); }
+  .ok { color: var(--green); }
+  .bad { color: var(--red); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <header>
+    <div id="dot"></div>
+    <h1>THE WALL</h1>
+    <div id="strip"></div>
+  </header>
+
+  <section class="card" id="setup" hidden>
+    <h2>SET UP</h2>
+    <div id="health"></div>
+    <p class="note" id="setup-note"></p>
+    <button id="arm" style="margin-top:8px;width:100%">START HOLDING</button>
+    <div class="msg" id="setup-msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>HELD APPS</h2>
+    <div class="add">
+      <select id="add-app"></select>
+      <button id="add-app-btn">HOLD</button>
+    </div>
+    <div id="holds"></div>
+    <p class="note" id="holds-note" hidden>hard lock is on: letting go is frozen</p>
+    <div class="msg" id="holds-msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>WALLED SITES</h2>
+    <div class="add">
+      <input id="add-site" placeholder="youtube.com" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button id="add-site-btn">ADD</button>
+    </div>
+    <div id="sites"></div>
+    <p class="note">read from the address bar of Chrome, Brave, Edge, Vivaldi and Firefox</p>
+    <div class="msg" id="sites-msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>SETTINGS</h2>
+    <label class="field">stare seconds <input type="number" id="s-stare" min="5" max="600"></label>
+    <label class="field">minutes open <input type="number" id="s-minutes" min="1" max="240"></label>
+    <label class="field">door stare seconds <input type="number" id="s-door" min="5" max="600"></label>
+    <label class="field">door notice hours <input type="number" id="s-notice" min="1" max="168"></label>
+    <button id="s-save">SAVE</button>
+    <p class="note" id="settings-note" hidden>hard lock is on: settings are frozen</p>
+    <div class="msg" id="settings-msg"></div>
+  </section>
+
+  <section class="card red">
+    <h2>HARD LOCK</h2>
+    <div id="lock-off" hidden>
+      <p class="note" style="margin-bottom:8px">while on, and anything is held: no letting go, no easing, and no way out but the door.</p>
+      <div class="add">
+        <input id="lock-word" placeholder="type HOLD" autocapitalize="characters" autocorrect="off" spellcheck="false">
+        <button id="lock-on" class="danger">ENABLE</button>
+      </div>
+    </div>
+    <div id="lock-on-view" hidden>
+      <div id="door-none" hidden>
+        <p class="note" style="margin-bottom:8px">to change anything frozen: write why, wait out the notice, then stare.</p>
+        <textarea id="door-reason" placeholder="why does this need to change?"></textarea>
+        <button id="door-request" style="margin-top:6px;width:100%">REQUEST</button>
+      </div>
+      <div id="door-pending" hidden>
+        <p id="door-pending-text"></p>
+        <button id="door-cancel" style="width:100%">CANCEL THE REQUEST</button>
+      </div>
+      <div id="door-ready" hidden>
+        <p id="door-ready-text"></p>
+        <button id="door-stare" class="danger" style="width:100%">STARE TO UNLOCK SETTINGS</button>
+        <button id="door-cancel2" style="width:100%;margin-top:6px">CANCEL THE REQUEST</button>
+      </div>
+      <div id="door-window" hidden>
+        <p id="door-window-text" class="ok"></p>
+        <button id="lock-off-btn" class="danger" style="width:100%">TURN HARD LOCK OFF</button>
+        <button id="door-close" style="width:100%;margin-top:6px">CLOSE IT NOW</button>
+      </div>
+    </div>
+    <div class="msg" id="lock-msg"></div>
+  </section>
+
+  <section class="card" id="stop-card" hidden>
+    <h2>STOP HOLDING</h2>
+    <p class="note" style="margin-bottom:8px">nothing is held after this, and the app can be switched off or uninstalled in Settings. what you hold is kept for next time.</p>
+    <button id="stop-holding" class="danger" style="width:100%">STOP HOLDING</button>
+    <div class="msg" id="stop-msg"></div>
+  </section>
+
+  <p class="note" id="pc-sync" style="text-align:center"></p>
+  <script src="panel.js"></script>
+</body>
+</html>

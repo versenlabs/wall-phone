@@ -1,0 +1,14 @@
+<p>The Wall holds the apps you choose. Open a held app, a browser or a walled site, and the phone first asks you to hold your gaze on the front camera for a few seconds. Then it opens for a timed window, and the wall closes again behind you.</p>
+
+<p>The point isn't to make access impossible. It's to put a few calm seconds between the impulse and the scroll.</p>
+
+<ul>
+<li>Hold any app, including the app store, so a new install lands held too.</li>
+<li>Wall single sites inside browsers.</li>
+<li>Hard lock: once armed, loosening anything takes a written request, a 24-hour wait and a stare.</li>
+<li>Syncs over USB with The Wall for Windows.</li>
+</ul>
+
+<p><b>Privacy:</b> the app has no internet permission. Face tracking (MediaPipe) runs on the phone, and no image is stored or sent.</p>
+
+<p><b>Permissions:</b> an accessibility service sees which app is in front and reads browser address bars, which is how held apps and walled sites are caught. A device admin stops the app from being uninstalled while it's holding. Some permissions are granted once over adb, usually by The Wall for Windows.</p>
