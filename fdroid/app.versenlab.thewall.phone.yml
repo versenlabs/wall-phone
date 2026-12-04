@@ -1,6 +1,5 @@
-# DRAFT for a merge request to https://gitlab.com/fdroid/fdroiddata
-# (copy to metadata/app.versenlab.thewall.phone.yml there). Fill in the two repo
-# URLs once both repos are public, and tag the commit as v0.4 in each.
+# For a merge request to https://gitlab.com/fdroid/fdroiddata
+# (copy to metadata/app.versenlab.thewall.phone.yml there).
 Categories:
   - Sports & Health
   - System
@@ -20,7 +19,7 @@ Builds:
     commit: v0.4
     subdir: app
     srclibs:
-      - WallDesktop@v0.4
+      - WallDesktop@v1.0.1
     gradle:
       - yes
     gradleprops:
