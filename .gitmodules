@@ -1,0 +1,3 @@
+[submodule "wall-desktop"]
+	path = wall-desktop
+	url = https://github.com/versenlabs/wall-desktop.git

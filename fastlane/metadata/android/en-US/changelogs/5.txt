@@ -1,0 +1,1 @@
+Builds reproducibly: the same source gives the same APK, so F-Droid can ship it with the developer's signature.

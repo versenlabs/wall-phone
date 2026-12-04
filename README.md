@@ -44,18 +44,18 @@ Settings. `grantApp` in wall-desktop's `phone.js` has the full list.
 
 ## Build
 
-The stare screen and MediaPipe files come from the desktop repo at build time. Clone both
-side by side:
+The stare screen and MediaPipe files come from the desktop repo, included as the
+`wall-desktop` submodule and pinned to a desktop release:
 
 ```
-git clone https://github.com/versenlabs/wall-desktop.git wall-desktop
-git clone https://github.com/versenlabs/wall-phone.git wall-phone
+git clone --recurse-submodules https://github.com/versenlabs/wall-phone.git
 cd wall-phone
 ./gradlew assembleRelease
 ```
 
-If `wall-desktop` lives elsewhere, pass `-PwallDesktop=<path>`. A release build without a
-`keystore.properties` comes out unsigned.
+To build against another desktop checkout, pass `-PwallDesktop=<path>`. A release build without a
+`keystore.properties` comes out unsigned. Releases are reproducible: building a tag gives
+the same APK as the one on the Releases page, apart from its signature.
 
 Tests: `./gradlew test` (the policy logic runs on the plain JVM).
 

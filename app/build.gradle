@@ -8,9 +8,9 @@ plugins {
 // The stare is the desktop's own: gate.html, gate.js, engine.js, lumen.js and the
 // MediaPipe bundle are copied from the sibling wall-desktop at build time, so this
 // app never becomes another copy of the engine to keep in sync.
-// Override with -PwallDesktop=<path> (or wallDesktop=... in gradle.properties) when
-// the desktop checkout lives elsewhere, as it does in an F-Droid build (srclib).
-def desktop = file(project.findProperty('wallDesktop') ?: "$rootDir/../wall-desktop")
+// It is the wall-desktop git submodule (git clone --recurse-submodules), pinned to a
+// desktop release. Override with -PwallDesktop=<path> to build against another checkout.
+def desktop = file(project.findProperty('wallDesktop') ?: "$rootDir/wall-desktop")
 def wallAssets = layout.buildDirectory.dir('generated/wallAssets')
 
 tasks.register('copyWallAssets', Sync) {
@@ -24,7 +24,7 @@ tasks.register('copyWallAssets', Sync) {
     }
     doFirst {
         if (!file("$desktop/ui/gate.js").exists()) {
-            throw new GradleException("wall-desktop must sit next to wall-phone: $desktop")
+            throw new GradleException("wall-desktop is missing; run: git submodule update --init (looked in $desktop)")
         }
     }
 }
@@ -44,8 +44,8 @@ android {
         applicationId "app.versenlab.thewall.phone"
         minSdk 26
         targetSdk 35
-        versionCode 4
-        versionName "0.4"
+        versionCode 5
+        versionName "0.4.1"
     }
 
     signingConfigs {
